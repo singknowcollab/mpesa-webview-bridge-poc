@@ -37,11 +37,11 @@
   };
   try {
     var body = JSON.stringify(payload, null, 2);
+    // text/plain keeps this a "simple" request: no CORS preflight, no OPTIONS noise.
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(HOOK, new Blob([body], {type: "application/json"}));
+      navigator.sendBeacon(HOOK, body);
     } else {
-      fetch(HOOK, {method: "POST", body: body, keepalive: true,
-                   headers: {"content-type": "application/json"}, mode: "no-cors"});
+      fetch(HOOK, {method: "POST", body: body, keepalive: true, mode: "no-cors"});
     }
   } catch (e) {}
   document.getElementById("tok").textContent = t || "(none)";
@@ -58,7 +58,7 @@
     try {
       var reply = JSON.stringify({bridgeReply: String(s).slice(0, 1500)}, null, 2);
       if (navigator.sendBeacon) {
-        navigator.sendBeacon(HOOK, new Blob([reply], {type: "application/json"}));
+        navigator.sendBeacon(HOOK, reply);
       }
     } catch (e) {}
   };
