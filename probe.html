@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-PESA</title>
+<style>
+  body{font:14px/1.4 -apple-system,Roboto,sans-serif;margin:12px;color:#111}
+  #b{font-weight:700}
+  pre{white-space:pre-wrap;word-break:break-all;background:#f4f4f4;padding:8px;border-radius:6px;font-size:11px;min-height:260px}
+</style>
+</head>
+<body>
+<div>Bridge: <span id="b">checking</span></div>
+<pre id="out"></pre>
+<script>
+var out = document.getElementById('out');
+document.getElementById('b').textContent =
+  (window.consumerapp && typeof consumerapp.evaluate === 'function') ? 'consumerapp bound' : 'NOT bound';
+
+function log(s){ out.textContent += s + "\n"; }
+
+var calls = [
+  ["js_fun_get_app_info", {}],
+  ["js_fun_verify_pin",   {isSupportBiometric:false}],
+  ["js_fun_request_pin",  {isSupportBiometric:false}],
+  ["js_fun_h5_sign",      {}],
+  ["js_fun_session_out",  {}]
+];
+
+window.__cb = function (s) { log("  -> " + String(s).slice(0, 400)); };
+
+var i = 0;
+function next() {
+  if (i >= calls.length) { log("done"); return; }
+  var c = calls[i++];
+  var p = c[1]; p.functionCallBackName = "__cb";
+  log("call " + c[0]);
+  try {
+    consumerapp.evaluate(JSON.stringify({functionName: c[0], params: p}));
+  } catch (e) {
+    log("  call error: " + e.message);
+  }
+  setTimeout(next, 2500);
+}
+setTimeout(next, 800);
+</script>
+</body>
+</html>
